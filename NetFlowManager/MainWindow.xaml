@@ -1,0 +1,270 @@
+<Window x:Class="NetFlowManager.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Network Flow Manager" 
+        Height="700" 
+        Width="1000"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BackgroundBrush}"
+        ResizeMode="CanResize">
+    
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- En-tête -->
+        <Border Grid.Row="0" Style="{StaticResource ModernCard}" Margin="0,0,0,20">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Network Flow Manager" 
+                             FontSize="24" 
+                             FontWeight="Bold" 
+                             Foreground="{StaticResource TextPrimaryBrush}"/>
+                    <TextBlock Text="Gérez l'accès Internet par application" 
+                             FontSize="14" 
+                             Foreground="{StaticResource TextSecondaryBrush}"
+                             Margin="0,5,0,0"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="🟢" FontSize="16" Margin="0,0,8,0" x:Name="StatusIndicator"/>
+                    <TextBlock Text="Actif" 
+                             FontSize="14" 
+                             FontWeight="Medium"
+                             Foreground="{StaticResource SecondaryBrush}"
+                             x:Name="StatusText"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Contrôles du profil -->
+        <Border Grid.Row="1" Style="{StaticResource ModernCard}" Margin="0,0,0,20">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0" 
+                         Text="Mode Actif:" 
+                         FontSize="14" 
+                         FontWeight="Medium"
+                         VerticalAlignment="Center"
+                         Margin="0,0,12,0"
+                         Foreground="{StaticResource TextPrimaryBrush}"/>
+
+                <ComboBox Grid.Column="1" 
+                        x:Name="ProfileComboBox"
+                        FontSize="14"
+                        Padding="12,8"
+                        VerticalAlignment="Center"
+                        SelectionChanged="ProfileComboBox_SelectionChanged">
+                    <ComboBoxItem Content="Mode Normal" IsSelected="True"/>
+                    <ComboBoxItem Content="Mode Focus (Whitelist)"/>
+                    <ComboBoxItem Content="Mode Gaming"/>
+                </ComboBox>
+
+                <Button Grid.Column="2" 
+                      Content="Actualiser"
+                      Style="{StaticResource ModernButton}"
+                      Margin="12,0,0,0"
+                      Click="RefreshButton_Click"/>
+            </Grid>
+        </Border>
+
+        <!-- Liste des applications -->
+        <Border Grid.Row="2" Style="{StaticResource ModernCard}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- En-tête de la liste -->
+                <Grid Grid.Row="0" Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0"
+                             Text="Applications Détectées"
+                             FontSize="16"
+                             FontWeight="SemiBold"
+                             Foreground="{StaticResource TextPrimaryBrush}"/>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <TextBlock Text="Filtre:" 
+                                 VerticalAlignment="Center" 
+                                 Margin="0,0,8,0"
+                                 Foreground="{StaticResource TextSecondaryBrush}"/>
+                        <ComboBox x:Name="CategoryFilter" 
+                                Width="150"
+                                SelectionChanged="CategoryFilter_SelectionChanged">
+                            <ComboBoxItem Content="Toutes" IsSelected="True"/>
+                            <ComboBoxItem Content="Navigateur"/>
+                            <ComboBoxItem Content="Gaming"/>
+                            <ComboBoxItem Content="Communication"/>
+                            <ComboBoxItem Content="Système"/>
+                        </ComboBox>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Liste scrollable -->
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <ListView x:Name="ProcessListView" 
+                            BorderThickness="0"
+                            Background="Transparent"
+                            SelectionMode="Single">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="White" 
+                                      CornerRadius="6" 
+                                      Padding="16,12" 
+                                      Margin="0,0,0,8"
+                                      BorderBrush="#E0E0E0"
+                                      BorderThickness="1">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="40"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- Icône -->
+                                        <Border Grid.Column="0" 
+                                              Width="32" 
+                                              Height="32" 
+                                              Background="{StaticResource PrimaryBrush}"
+                                              CornerRadius="6"
+                                              VerticalAlignment="Center">
+                                            <TextBlock Text="📱" 
+                                                     FontSize="18" 
+                                                     HorizontalAlignment="Center" 
+                                                     VerticalAlignment="Center"/>
+                                        </Border>
+
+                                        <!-- Informations -->
+                                        <StackPanel Grid.Column="1" 
+                                                  Margin="12,0,0,0" 
+                                                  VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding ProcessName}" 
+                                                     FontWeight="SemiBold" 
+                                                     FontSize="14"
+                                                     Foreground="{StaticResource TextPrimaryBrush}"/>
+                                            <TextBlock Text="{Binding Category}" 
+                                                     FontSize="12" 
+                                                     Foreground="{StaticResource TextSecondaryBrush}"
+                                                     Margin="0,2,0,0"/>
+                                        </StackPanel>
+
+                                        <!-- Statut -->
+                                        <Border Grid.Column="2" 
+                                              Background="#E8F5E9"
+                                              CornerRadius="12"
+                                              Padding="12,4"
+                                              Margin="0,0,12,0"
+                                              VerticalAlignment="Center">
+                                            <TextBlock x:Name="StatusBadge"
+                                                     FontSize="12" 
+                                                     FontWeight="Medium"
+                                                     Foreground="{StaticResource SecondaryBrush}"/>
+                                        </Border>
+
+                                        <!-- Boutons -->
+                                        <StackPanel Grid.Column="3" 
+                                                  Orientation="Horizontal" 
+                                                  VerticalAlignment="Center">
+                                            <Button Content="✓ Autoriser" 
+                                                  Style="{StaticResource SuccessButton}"
+                                                  Padding="12,6"
+                                                  Margin="0,0,8,0"
+                                                  FontSize="12"
+                                                  Click="AllowButton_Click"
+                                                  Tag="{Binding}"/>
+                                            <Button Content="✗ Bloquer" 
+                                                  Style="{StaticResource DangerButton}"
+                                                  Padding="12,6"
+                                                  FontSize="12"
+                                                  Click="BlockButton_Click"
+                                                  Tag="{Binding}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+        <!-- Statistiques -->
+        <Border Grid.Row="3" Style="{StaticResource ModernCard}" Margin="0,20,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Autorisées -->
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Autorisées" 
+                             FontSize="12" 
+                             Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <TextBlock x:Name="AllowedCount" 
+                             Text="0" 
+                             FontSize="24" 
+                             FontWeight="Bold" 
+                             Foreground="{StaticResource SecondaryBrush}"/>
+                </StackPanel>
+
+                <!-- Bloquées -->
+                <StackPanel Grid.Column="1">
+                    <TextBlock Text="Bloquées" 
+                             FontSize="12" 
+                             Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <TextBlock x:Name="BlockedCount" 
+                             Text="0" 
+                             FontSize="24" 
+                             FontWeight="Bold" 
+                             Foreground="{StaticResource DangerBrush}"/>
+                </StackPanel>
+
+                <!-- Total -->
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Total" 
+                             FontSize="12" 
+                             Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <TextBlock x:Name="TotalCount" 
+                             Text="0" 
+                             FontSize="24" 
+                             FontWeight="Bold" 
+                             Foreground="{StaticResource TextPrimaryBrush}"/>
+                </StackPanel>
+
+                <!-- Bouton de réinitialisation -->
+                <Button Grid.Column="3" 
+                      Content="Supprimer Toutes les Règles"
+                      Style="{StaticResource DangerButton}"
+                      VerticalAlignment="Center"
+                      Click="ClearRulesButton_Click"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
